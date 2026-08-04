@@ -15,6 +15,10 @@ Para a tradução em Libras, adicione o vídeo `public/libras/instrucoes.mp4`. U
 
 ## Rodar no computador
 
+Para testar sem instalar nada, abra `ABRIR-JOGO.html` com dois cliques. As imagens continuam em `public/images/`.
+
+Para desenvolver com atualização automática:
+
 ```bash
 npm install
 npm run dev

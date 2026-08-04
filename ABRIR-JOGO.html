@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102a43" />
+    <meta name="description" content="Jogo da memória acessível de neuroanatomia para pessoas 60+." />
+    <link rel="manifest" href="./public/manifest.webmanifest" />
+    <link rel="icon" href="./public/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./public/icons/icon-192.png" />
+    <title>NeuroMemória 60+</title>
+    <script type="module" crossorigin>(function(){const t=document.createElement("link").relList;if(t&&t.supports&&t.supports("modulepreload"))return;for(const r of document.querySelectorAll('link[rel="modulepreload"]'))n(r);new MutationObserver(r=>{for(const i of r)if(i.type==="childList")for(const u of i.addedNodes)u.tagName==="LINK"&&u.rel==="modulepreload"&&n(u)}).observe(document,{childList:!0,subtree:!0});function o(r){const i={};return r.integrity&&(i.integrity=r.integrity),r.referrerPolicy&&(i.referrerPolicy=r.referrerPolicy),r.crossOrigin==="use-credentials"?i.credentials="include":r.crossOrigin==="anonymous"?i.credentials="omit":i.credentials="same-origin",i}function n(r){if(r.ep)return;r.ep=!0;const i=o(r);fetch(r.href,i)}})();const f=Array.from({length:10},(a,t)=>({id:t+1,images:[t*2+1,t*2+2],name:`Par neuroanatômico ${t+1}`})),e={level:Number(localStorage.getItem("neuro-level")||6),sound:localStorage.getItem("neuro-sound")!=="false",contrast:localStorage.getItem("neuro-contrast")==="true",large:localStorage.getItem("neuro-large")==="true",deck:[],open:[],matched:new Set,moves:0,seconds:0,timer:null,locked:!1},h=document.querySelector("#app");h.innerHTML=`
+  <header class="topbar">
+    <a href="#" class="brand" aria-label="NeuroMemória, página inicial">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span>NeuroMemória <b>60+</b></span>
+    </a>
+    <div class="quick-tools" aria-label="Acessibilidade">
+      <button id="audioToggle" class="icon-button" type="button" aria-pressed="true"><span aria-hidden="true">🔊</span><span>Áudio</span></button>
+      <button id="fontToggle" class="icon-button" type="button" aria-pressed="false"><span aria-hidden="true">A+</span><span>Fonte</span></button>
+      <button id="contrastToggle" class="icon-button" type="button" aria-pressed="false"><span aria-hidden="true">◐</span><span>Contraste</span></button>
+      <button id="helpButton" class="icon-button" type="button"><span aria-hidden="true">🤟</span><span>Libras</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="welcome-title">
+      <div class="hero-copy">
+        <p class="eyebrow">EXERCITE SUA MEMÓRIA COM CALMA</p>
+        <h1 id="welcome-title">Descubra os pares do <em>cérebro humano</em></h1>
+        <p>Vire duas cartas por vez. As figuras que combinam formam um par. Sem pressa: cada acerto é uma conquista.</p>
+        <div class="hero-actions">
+          <button id="startButton" class="primary" type="button">Começar a jogar <span aria-hidden="true">→</span></button>
+          <button id="instructionsButton" class="secondary" type="button"><span aria-hidden="true">▶</span> Ouvir instruções</button>
+        </div>
+      </div>
+      <div class="brain-stage" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="brain">🧠</div>
+        <span class="neuron n1">✦</span><span class="neuron n2">✦</span><span class="neuron n3">✦</span>
+      </div>
+    </section>
+
+    <section id="game" class="game-shell" aria-labelledby="game-title">
+      <div class="game-head">
+        <div>
+          <p class="eyebrow">SEU TREINO DE HOJE</p>
+          <h2 id="game-title">Encontre os pares</h2>
+        </div>
+        <div class="stats" aria-live="polite">
+          <div><span>⏱</span><b id="time">00:00</b><small>tempo</small></div>
+          <div><span>↻</span><b id="moves">0</b><small>jogadas</small></div>
+          <div><span>★</span><b id="score">0</b><small>pontos</small></div>
+        </div>
+      </div>
+      <div class="progress-row">
+        <label for="progress">Progresso</label>
+        <progress id="progress" max="3" value="0">0 de 3 pares</progress>
+        <strong id="progressText">0 de 3 pares</strong>
+      </div>
+      <div id="board" class="board" role="grid" aria-label="Cartas do jogo da memória"></div>
+      <div class="game-footer">
+        <button id="restartButton" class="secondary" type="button">↻ Reiniciar rodada</button>
+        <label class="level-label" for="level">Quantidade de cartas
+          <select id="level"><option value="6">6 cartas</option><option value="12">12 cartas</option><option value="20">20 cartas</option></select>
+        </label>
+      </div>
+      <p id="status" class="sr-only" aria-live="assertive"></p>
+    </section>
+
+    <section class="benefits" aria-label="Benefícios">
+      <article><span>🛡️</span><div><h3>No seu ritmo</h3><p>Sem limite de tempo e sem penalidades.</p></div></article>
+      <article><span>🔊</span><div><h3>Áudio explicativo</h3><p>Orientações faladas e feedback sonoro.</p></div></article>
+      <article><span>🏆</span><div><h3>Conquistas</h3><p>Estrelas celebram cada par encontrado.</p></div></article>
+    </section>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <button class="dialog-close" type="button" aria-label="Fechar">×</button>
+    <p class="eyebrow">AJUDA VISUAL E LIBRAS</p>
+    <h2 id="helpTitle">Como jogar</h2>
+    <div class="libras-video">
+      <video controls playsinline preload="metadata" poster="./public/icons/libras-poster.svg">
+        <source src="./public/libras/instrucoes.mp4" type="video/mp4" />
+      </video>
+      <p>Para incluir tradução humana, adicione o arquivo <b>public/libras/instrucoes.mp4</b>.</p>
+    </div>
+    <ol><li>Toque em uma carta para ver a figura.</li><li>Toque em outra carta.</li><li>Se as figuras formarem um par, elas ficam abertas.</li></ol>
+    <button id="dialogPlay" class="primary" type="button">Ouvir instruções</button>
+  </dialog>
+
+  <div id="celebration" class="celebration" aria-hidden="true"></div>
+`;const s=a=>document.querySelector(a),b=a=>[...a].sort(()=>Math.random()-.5),l=a=>{if(!e.sound||!("speechSynthesis"in window))return;speechSynthesis.cancel();const t=new SpeechSynthesisUtterance(a);t.lang="pt-BR",t.rate=.82,t.pitch=1,speechSynthesis.speak(t)};function g(a){return`${String(Math.floor(a/60)).padStart(2,"0")}:${String(a%60).padStart(2,"0")}`}function p(){clearInterval(e.timer),e.timer=null,e.seconds=0,e.moves=0,e.open=[],e.matched=new Set,e.locked=!1;const a=b(f).slice(0,e.level/2);e.deck=b(a.flatMap(t=>t.images.map(o=>({pairId:t.id,image:o,name:t.name})))),y(),m(),s("#status").textContent=`Nova rodada com ${e.level} cartas.`}function y(){const a=s("#board");a.style.setProperty("--columns",e.level===6?3:e.level===12?4:5),a.innerHTML=e.deck.map((t,o)=>`
+    <button class="card" type="button" role="gridcell" data-index="${o}" aria-label="Carta ${o+1}, fechada" aria-pressed="false">
+      <span class="card-inner">
+        <span class="card-face card-back"><span class="card-logo">N</span><small>NEURO</small></span>
+        <span class="card-face card-front">
+          <img src="./public/images/${t.image}.png" alt="${t.name}" data-fallback="${t.image}" />
+          <span class="image-fallback" aria-hidden="true">🧠<b>${t.image}</b></span>
+        </span>
+      </span>
+    </button>`).join(""),a.querySelectorAll("img").forEach(t=>t.addEventListener("error",()=>t.closest(".card-front").classList.add("missing"))),a.querySelectorAll(".card").forEach(t=>t.addEventListener("click",()=>L(Number(t.dataset.index))))}function S(){e.timer||(e.timer=setInterval(()=>{e.seconds+=1,s("#time").textContent=g(e.seconds)},1e3))}function L(a){if(e.locked||e.open.includes(a)||e.matched.has(a))return;S();const t=s(`.card[data-index="${a}"]`);if(t.classList.add("flipped"),t.setAttribute("aria-pressed","true"),t.setAttribute("aria-label",`Carta ${a+1}, ${e.deck[a].name}`),e.open.push(a),l(`Carta virada. ${e.deck[a].name}.`),e.open.length<2)return;e.moves+=1,m(),e.locked=!0;const[o,n]=e.open;e.deck[o].pairId===e.deck[n].pairId?setTimeout(()=>E(o,n),500):setTimeout(()=>k(o,n),1200)}function E(a,t){e.matched.add(a),e.matched.add(t),[a,t].forEach(n=>s(`.card[data-index="${n}"]`).classList.add("matched")),e.open=[],e.locked=!1,T(),m();const o=e.matched.size/2;l(`Muito bem! Você encontrou um par. ${o} de ${e.level/2}.`),s("#status").textContent=`Par encontrado. ${o} de ${e.level/2}.`,e.matched.size===e.deck.length&&$()}function k(a,t){[a,t].forEach(o=>{const n=s(`.card[data-index="${o}"]`);n.classList.remove("flipped"),n.setAttribute("aria-pressed","false"),n.setAttribute("aria-label",`Carta ${o+1}, fechada`)}),e.open=[],e.locked=!1,l("Não foi desta vez. Tente novamente com calma."),s("#status").textContent="As cartas não formam um par e foram fechadas."}function m(){const a=e.matched.size/2,t=e.level/2;s("#moves").textContent=e.moves,s("#score").textContent=a*100,s("#progress").max=t,s("#progress").value=a,s("#progressText").textContent=`${a} de ${t} pares`,s("#time").textContent=g(e.seconds)}function T(){const a=s("#celebration");a.innerHTML=Array.from({length:10},(t,o)=>`<i style="--x:${10+Math.random()*80}%;--d:${Math.random()*.5}s">${o%2?"★":"✦"}</i>`).join(""),a.classList.add("show"),setTimeout(()=>a.classList.remove("show"),1e3)}function $(){clearInterval(e.timer),e.timer=null,setTimeout(()=>{l(`Parabéns! Rodada completa em ${e.moves} jogadas.`),s("#status").textContent=`Rodada completa em ${e.moves} jogadas.`,s("#game-title").textContent="Parabéns! Você completou a rodada"},500)}function d(){document.body.classList.toggle("high-contrast",e.contrast),document.documentElement.classList.toggle("large-type",e.large),s("#audioToggle").setAttribute("aria-pressed",e.sound),s("#fontToggle").setAttribute("aria-pressed",e.large),s("#contrastToggle").setAttribute("aria-pressed",e.contrast)}const v="Toque em uma carta para ver a figura. Depois, toque em outra carta. Se elas formarem um par, ficam abertas. Jogue no seu ritmo.";s("#startButton").addEventListener("click",()=>{s("#game").scrollIntoView({behavior:"smooth"}),setTimeout(()=>s(".card")?.focus(),600)});s("#instructionsButton").addEventListener("click",()=>l(v));s("#dialogPlay").addEventListener("click",()=>l(v));s("#restartButton").addEventListener("click",p);s("#level").value=e.level;s("#level").addEventListener("change",a=>{e.level=Number(a.target.value),localStorage.setItem("neuro-level",e.level),p()});s("#audioToggle").addEventListener("click",()=>{e.sound=!e.sound,localStorage.setItem("neuro-sound",e.sound),d(),e.sound&&l("Áudio ativado.")});s("#fontToggle").addEventListener("click",()=>{e.large=!e.large,localStorage.setItem("neuro-large",e.large),d()});s("#contrastToggle").addEventListener("click",()=>{e.contrast=!e.contrast,localStorage.setItem("neuro-contrast",e.contrast),d()});const c=s("#helpDialog");s("#helpButton").addEventListener("click",()=>c.showModal());c.querySelector(".dialog-close").addEventListener("click",()=>c.close());c.addEventListener("click",a=>{a.target===c&&c.close()});d();p();"serviceWorker"in navigator&&window.addEventListener("load",()=>navigator.serviceWorker.register("./public/sw.js"));</script>
+    <style rel="stylesheet" crossorigin>:root{font-family:Inter,ui-rounded,SF Pro Rounded,system-ui,-apple-system,sans-serif;color:#102a43;background:#f5f8f7;font-synthesis:none;--navy:#102a43;--teal:#10a9a1;--coral:#ef6c5b;--cream:#fff9ee;--shadow:0 18px 45px rgba(16,42,67,.13)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:radial-gradient(circle at 12% 20%,rgba(24,181,169,.09),transparent 25rem),#f7faf9;color:var(--navy)}button,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:4px solid #ffb703;outline-offset:4px}.skip-link{position:fixed;z-index:99;top:-5rem;left:1rem;background:#fff;color:#000;padding:1rem;border-radius:.75rem}.skip-link:focus{top:1rem}.topbar{height:86px;display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:auto;padding:0 28px}.brand{display:flex;align-items:center;gap:12px;color:var(--navy);font-size:1.2rem;font-weight:800;text-decoration:none}.brand b{color:var(--coral)}.brand-mark,.card-logo{display:grid;place-items:center;background:linear-gradient(145deg,var(--teal),#057a7b);color:#fff;font-family:Georgia,serif;font-weight:900}.brand-mark{width:42px;height:42px;border-radius:14px;box-shadow:0 8px 20px #10a9a14d}.quick-tools{display:flex;gap:8px}.icon-button{min-width:72px;min-height:54px;border:0;border-radius:14px;background:transparent;color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:750;font-size:.78rem}.icon-button span:first-child{font-size:1.2rem}.icon-button:hover,.icon-button[aria-pressed=true]{background:#e0f4f1}.hero{min-height:470px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;max-width:1200px;margin:0 auto;padding:55px 60px 80px;border-radius:32px;background:linear-gradient(115deg,#e9f8f5,#fff7ec);overflow:hidden;position:relative}.hero:after{content:"";position:absolute;inset:auto -50px -130px auto;width:360px;height:360px;border:1px solid rgba(16,169,161,.22);border-radius:50%}.eyebrow{font-size:.78rem;font-weight:900;letter-spacing:.17em;color:#0c8582;margin:0 0 14px}.hero h1{font-family:Georgia,serif;font-size:clamp(2.7rem,5vw,5rem);line-height:.98;letter-spacing:-.045em;margin:0;max-width:720px}.hero h1 em{font-weight:400;color:var(--coral)}.hero-copy>p:not(.eyebrow){font-size:1.18rem;line-height:1.7;max-width:650px;color:#496275}.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}.primary,.secondary{min-height:56px;padding:0 24px;border-radius:15px;font-weight:850;border:2px solid var(--navy)}.primary{background:var(--navy);color:#fff;box-shadow:0 10px 24px #102a4338}.primary:hover{transform:translateY(-2px)}.secondary{background:#fff;color:var(--navy)}.brain-stage{height:350px;position:relative;display:grid;place-items:center;perspective:800px}.brain{position:relative;z-index:2;font-size:10rem;filter:drop-shadow(0 25px 22px rgba(16,42,67,.2));animation:float 4s ease-in-out infinite;transform-style:preserve-3d}.orbit{position:absolute;border:2px solid rgba(16,169,161,.34);border-radius:50%;transform:rotateX(66deg) rotate(18deg)}.orbit-one{width:360px;height:260px}.orbit-two{width:280px;height:360px;transform:rotateY(63deg) rotate(-18deg);border-color:#ef6c5b47}.neuron{position:absolute;color:var(--coral);font-size:2rem;animation:pulse 2s infinite}.n1{left:12%;top:20%}.n2{right:13%;top:12%;animation-delay:.6s}.n3{right:5%;bottom:16%;animation-delay:1.2s}@keyframes float{50%{transform:translateY(-15px) rotateY(7deg)}}@keyframes pulse{50%{transform:scale(1.5);opacity:.45}}.game-shell{max-width:1040px;margin:-38px auto 50px;padding:38px;background:#fffffff0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:30px;box-shadow:var(--shadow);position:relative;z-index:3}.game-head{display:flex;justify-content:space-between;gap:24px;align-items:center}.game-head h2{font-family:Georgia,serif;font-size:2.3rem;margin:0}.stats{display:flex;border:1px solid #d9e5e7;border-radius:18px;overflow:hidden}.stats div{min-width:100px;padding:10px 16px;display:grid;grid-template-columns:auto 1fr;gap:0 7px;align-items:center}.stats div+div{border-left:1px solid #d9e5e7}.stats span{grid-row:1/3;font-size:1.35rem}.stats b{font-size:1.2rem}.stats small{color:#69808d}.progress-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin:25px 0 20px;font-weight:800}.progress-row progress{width:100%;height:12px;appearance:none}.progress-row progress::-webkit-progress-bar{background:#e4eeee;border-radius:20px}.progress-row progress::-webkit-progress-value{background:linear-gradient(90deg,var(--teal),#5cc9b4);border-radius:20px}.board{--columns:3;display:grid;grid-template-columns:repeat(var(--columns),1fr);gap:16px;max-width:760px;margin:auto}.card{aspect-ratio:.82;border:0;padding:0;background:transparent;perspective:900px;border-radius:19px;touch-action:manipulation}.card-inner{display:block;width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.75,.25,1)}.card.flipped .card-inner,.card.matched .card-inner{transform:rotateY(180deg)}.card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;overflow:hidden}.card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#d8f3ee;background:linear-gradient(145deg,#173b59,#0a243a);border:4px solid white;box-shadow:0 10px 22px #102a4333}.card-back:before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.22);border-radius:12px}.card-logo{width:52px;height:52px;border-radius:50%;font-size:1.7rem}.card-back small{font-size:.7rem;letter-spacing:.18em;font-weight:900}.card-front{transform:rotateY(180deg);background:#f4ede1;border:4px solid white;box-shadow:0 10px 22px #102a432e;display:grid;place-items:center}.card-front img{width:100%;height:100%;object-fit:cover}.image-fallback{display:none;position:absolute;inset:0;place-items:center;font-size:3.4rem;background:radial-gradient(circle,#fff,#e9dfd0)}.image-fallback b{position:absolute;right:12px;bottom:8px;font-size:1rem}.card-front.missing img{display:none}.card-front.missing .image-fallback{display:grid}.card.matched .card-front{outline:5px solid var(--teal);outline-offset:-5px}.card.matched:after{content:"✓";position:absolute;z-index:4;right:-7px;top:-7px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--teal);color:#fff;font-weight:900}.game-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:25px}.level-label{display:flex;align-items:center;gap:12px;font-weight:800}.level-label select{min-height:50px;border:2px solid #b9cacc;border-radius:12px;padding:0 35px 0 12px;background:#fff}.benefits{max-width:1040px;margin:0 auto 70px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.benefits article{display:flex;gap:16px;padding:22px;border-top:1px solid #d5e3e3}.benefits article>span{font-size:1.8rem}.benefits h3{margin:0 0 6px}.benefits p{margin:0;color:#607886;line-height:1.5}dialog{width:min(92vw,680px);border:0;border-radius:26px;padding:34px;box-shadow:0 25px 80px #00000052;color:var(--navy)}dialog::backdrop{background:#061b2bb8;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}dialog h2{font-family:Georgia,serif;font-size:2.2rem;margin:.2rem 0 1rem}.dialog-close{position:absolute;right:18px;top:14px;border:0;background:#edf3f2;border-radius:50%;width:42px;height:42px;font-size:1.6rem}.libras-video video{width:100%;max-height:270px;border-radius:18px;background:#dff0ec}.libras-video p{font-size:.9rem;color:#607886}.libras-video p:has(+*){display:none}dialog ol{font-size:1.08rem;line-height:1.8;padding-left:1.4rem}.celebration{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;display:none}.celebration.show{display:block}.celebration i{position:absolute;left:var(--x);top:45%;font-style:normal;font-size:2rem;color:#ffb703;animation:burst .9s var(--d) ease-out both}@keyframes burst{to{transform:translateY(-230px) rotate(220deg) scale(.4);opacity:0}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.large-type{font-size:118%}.high-contrast body{background:#fff;color:#000}.high-contrast .hero{background:#fff;border:3px solid #000}.high-contrast .game-shell{border:3px solid #000}.high-contrast .card-back,.high-contrast .primary{background:#000}.high-contrast .eyebrow{color:#006a66}@media(max-width:800px){.topbar{height:auto;padding:14px 16px;align-items:flex-start}.brand span:last-child{display:none}.quick-tools{width:calc(100% - 55px);justify-content:flex-end}.icon-button{min-width:58px}.hero{grid-template-columns:1fr;padding:45px 24px 85px;border-radius:0}.hero h1{font-size:clamp(2.55rem,13vw,4rem)}.brain-stage{height:220px}.brain{font-size:7rem}.orbit-one{width:260px;height:170px}.orbit-two{width:190px;height:250px}.game-shell{margin:-42px 12px 30px;padding:24px 14px;border-radius:24px}.game-head{align-items:flex-start;flex-direction:column}.stats{width:100%}.stats div{min-width:0;flex:1;padding:9px}.stats span{display:none}.board{gap:10px}.card-face{border-radius:13px}.game-footer{flex-direction:column;align-items:stretch}.level-label{justify-content:space-between}.benefits{grid-template-columns:1fr;margin:0 16px 40px;gap:0}.benefits article{padding:18px 5px}.progress-row{font-size:.86rem}}@media(max-width:430px){.icon-button{font-size:.68rem;padding:5px}.board[style*="--columns: 5"]{gap:5px}.board[style*="--columns: 5"] .card-back small{display:none}.board[style*="--columns: 5"] .card-logo{width:34px;height:34px}.stats small{font-size:.67rem}.hero-actions>*{width:100%}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}</style>
+  </head>
+  <body>
+    <a class="skip-link" href="#game">Pular para o jogo</a>
+    <div id="app"></div>
+  </body>
+</html>
